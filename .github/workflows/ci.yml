@@ -1,0 +1,38 @@
+name: CI - QR Code Generator
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run QR code generator test
+      run: |
+        python main.py --url https://github.com/DanaTryon
+        ls qr_codes  # Confirm QR code was generated
+
+    - name: Build Docker image
+      run: |
+        docker build -t qr-code-generator-app .
+
+    - name: Verify Docker container runs
+      run: |
+        docker run --rm qr-code-generator-app --url https://github.com/DanaTryon
